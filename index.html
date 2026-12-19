@@ -541,7 +541,20 @@ renderModal(); startCheckout();
 const card = $("#ocard"); card.scrollIntoView({ behavior: "smooth", block: "start" });
 card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
 }
-function resetForm() { $("#formV").style.display = ""; $("#doneV").classList.remove("show"); $("#err").classList.remove("show"); }
+function resetForm() { $("#formV").style.display = ""; $("#doneV").classList.remove("show"); $("#err").classList.remove("show"); thankUrl(false); }
+/* order ke baad URL ban jata hai: …/thank-you  (wapas jane par saaf ho jata hai) */
+const BASE_TITLE = document.title;
+const baseDir = () => location.pathname.replace(/thank-you\/?$/, "").replace(/[^/]*$/, "");
+const onThank = () => /\/thank-you\/?$/.test(location.pathname);
+function thankUrl(on) {
+try {
+if (on && !onThank()) history.pushState({ ty: 1 }, "", baseDir() + "thank-you");
+if (!on && onThank()) history.replaceState(null, "", baseDir());
+} catch (e) {}
+document.title = on ? "Thank You – Order Confirmed | CurveUp" : BASE_TITLE;
+}
+addEventListener("popstate", () => { if (!onThank() && $("#doneV").classList.contains("show")) resetForm(); });
+if (onThank()) { try { history.replaceState(null, "", baseDir()); } catch (e) {} }
 $$("[data-order]").forEach(b => b.onclick = goOrder);
 $("#againBtn").onclick = () => { resetForm(); $("#ocard").scrollIntoView({ behavior: "smooth", block: "start" }); };
 $$("#formV .inp").forEach(i => i.addEventListener("focus", startCheckout, { once: true }));
@@ -582,7 +595,7 @@ $("#thx").textContent = "Shukriya, " + name.split(" ")[0] + "!";
 $("#oid").textContent = "Order # " + id;
 $("#doneSum").innerHTML = `${esc(order.deal)} • ${esc(c.name)} • Size ${esc(state.size)}<br>Total: <b style="color:var(--pink)">${rs(t.t)}</b> (Cash on Delivery)`;
 $("#doneMsg").textContent = "Aapka order mil gaya hai! Hum jald hi WhatsApp ya call par aapse order confirm karenge.";
-$("#formV").style.display = "none"; $("#doneV").classList.add("show"); confetti();
+$("#formV").style.display = "none"; $("#doneV").classList.add("show"); confetti(); thankUrl(true);
 $("#ocard").scrollIntoView({ behavior: "smooth", block: "start" });
 ["#fName", "#fPhone", "#fAddr", "#fLand", "#fCity"].forEach(s => $(s).value = ""); state.size = "";
 };
