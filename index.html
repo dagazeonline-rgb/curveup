@@ -586,10 +586,11 @@ try { await fetch(CONFIG.orderSheetURL, { method: "POST", mode: "no-cors", heade
 catch (e) { sending = false; btn.innerHTML = old; return fail("Internet ka masla hai. Please dobara try karein."); }
 sending = false; btn.innerHTML = old;
 } else { console.warn("CONFIG.orderSheetURL khaali hai – order kahin save nahi hua:", order); }
-if (CONFIG.tiktokPixelId && window.ttq && !purchaseSent(id)) {
 const hp = await sha256("+92" + phone.replace(/^(92|0)/, ""));
+/* Thank You: URL …/thank-you ban jata hai + Purchase (1 order = 1 Purchase) */
+if (CONFIG.tiktokPixelId && window.ttq && !purchaseSent(id)) {
 try { if (hp) window.ttq.identify({ phone_number: hp }); } catch (e) {}
-tt("Purchase", ttItem(c.id, state.deal, t.t), { event_id: id });   // 1 order = 1 Purchase (same event_id kabhi dobara nahi jata)
+tt("Purchase", ttItem(c.id, state.deal, t.t), { event_id: id });   // 1 order = 1 Purchase
 }
 $("#thx").textContent = "Shukriya, " + name.split(" ")[0] + "!";
 $("#oid").textContent = "Order # " + id;
